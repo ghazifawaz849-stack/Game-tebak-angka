@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Game Tebak Angka Ngawur</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+        }
+
+        .box {
+            background: rgba(0,0,0,0.85);
+            padding: 50px;
+            border-radius: 20px;
+            width: 500px;
+        }
+
+        h1 { font-size: 42px; }
+        h2 { font-size: 30px; }
+        p { font-size: 24px; }
+
+        button {
+            padding: 15px 30px;
+            font-size: 22px;
+            margin: 12px;
+            cursor: pointer;
+            border-radius: 10px;
+            border: none;
+            background: #00f2fe;
+            color: black;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #00c3cc;
+        }
+
+        input {
+            padding: 14px;
+            font-size: 24px;
+            width: 180px;
+            text-align: center;
+            border-radius: 8px;
+            border: none;
+        }
+
+        #gameArea { display: none; }
+        #info { margin-top: 25px; font-size: 26px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+
+    <!-- MENU -->
+    <div id="menu">
+        <h1>🎯 Game Tebak Angka Ngawur</h1>
+        <h2>Pilih Tingkatan</h2>
+
+        <button onclick="startGame('Baby', 10, 420)">Baby</button><br>
+        <button onclick="startGame('Easy', 50, 300)">Easy</button><br>
+        <button onclick="startGame('Medium', 100, 240)">Medium</button><br>
+        <button onclick="startGame('Hard', 1000, 180)">Hard</button><br>
+        <button onclick="startGame('WNI', 5000, 100)">WNI</button>
+    </div>
+
+    <!-- GAME -->
+    <div id="gameArea">
+        <h2 id="modeTitle"></h2>
+        <p id="modeDetail"></p>
+
+        <input type="number" id="tebakan">
+        <button onclick="cek()">Tebak!</button>
+
+        <div id="info">
+            <p id="hasil"></p>
+            <p>Skor: <span id="skor">0</span></p>
+            <p>Waktu: <span id="waktu">0</span> detik</p>
+        </div>
+
+        <button onclick="kembaliMenu()">Kembali ke Menu</button>
+    </div>
+
+</div>
+
+<script>
+    let angkaRahasia;
+    let skor = 0;
+    let waktu;
+    let timer;
+    let maxRange;
+
+    function startGame(mode, range, time) {
+        maxRange = range;
+        waktu = time;
+        skor = 0;
+
+        angkaRahasia = Math.floor(Math.random() * maxRange) + 1;
+
+        document.getElementById("menu").style.display = "none";
+        document.getElementById("gameArea").style.display = "block";
+
+        document.getElementById("modeTitle").innerText = "Mode: " + mode;
+        document.getElementById("modeDetail").innerText =
+            "Tebak angka dari 1 - " + maxRange + 
+            " | Waktu: " + waktu + " detik";
+
+        document.getElementById("skor").innerText = skor;
+        document.getElementById("waktu").innerText = waktu;
+        document.getElementById("hasil").innerText = "Game dimulai!";
+
+        clearInterval(timer);
+        timer = setInterval(function() {
+            waktu--;
+            document.getElementById("waktu").innerText = waktu;
+
+            if (waktu <= 0) {
+                clearInterval(timer);
+                document.getElementById("hasil").innerText =
+                    "⏰ Waktu habis! Skor akhir: " + skor;
+            }
+        }, 1000);
+    }
+
+    function cek() {
+        if (waktu <= 0) return;
+
+        let input = document.getElementById("tebakan").value;
+        let hasil = document.getElementById("hasil");
+
+        if (input == angkaRahasia) {
+            skor += 10;
+            document.getElementById("skor").innerText = skor;
+            hasil.innerText = "🎉 Benar! +10 poin";
+            angkaRahasia = Math.floor(Math.random() * maxRange) + 1;
+        } else if (input < angkaRahasia) {
+            hasil.innerText = "Terlalu kecil!";
+        } else {
+            hasil.innerText = "Terlalu besar!";
+        }
+    }
+
+    function kembaliMenu() {
+        clearInterval(timer);
+        document.getElementById("gameArea").style.display = "none";
+        document.getElementById("menu").style.display = "block";
+    }
+</script>
+
+</body>
+</html>
